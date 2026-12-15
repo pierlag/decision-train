@@ -6,6 +6,8 @@ English · [Français](README.fr.md)
 
 > The browser runs the model railway; Azure only receives the state that each question needs. The connection and the five desk instructions were exercised on a real deployment of Decision 1.1, in French and in English. Without Azure, the demo says explicitly when it uses its local rules. See the [limits of the model and of the replay](docs/LIMITS.md).
 
+![The snowy railway and its train fleet](docs/images/en/01-diorama.jpg)
+
 ## Languages
 
 The interface is available in **French** and in **English**. A **FR / EN** selector sits in the top bar and on the gift screen; French is the default.
@@ -34,15 +36,23 @@ On a real deployment of Decision 1.1, the same F1 / F2 conflict with opposite in
 - The **Technical** tab shows each exchange with Azure: state sent, model response, reading by the application. A "Test the Azure connection" button sends a trial question.
 - **Technical → Counters → Clear the error messages** hides the connection alerts already displayed in this browser tab. The real state of the connection, the failure counters and the detail of the exchanges remain available; a new failure is displayed, even if its text is identical.
 
+![Network dashboard and delay history](docs/images/en/02-dashboard.jpg)
+
+![Active incidents and the event log](docs/images/en/04-incident.jpg)
+
 The fleet has 9 trains: 3 omnibus (O1–O3), 2 express (E1–E2), 2 "Hotte" freight (F1–F2) and 2 reinforcement trains (R1–R2). The name of each train also starts with the code of its line: O-Flocon, E-Comète, F-Hotte-1, R-Lutin, etc.
 
 ## Demonstrating the effect of a metaprompt
 
 In **Decisions**, choose an example metaprompt or write an instruction, then **Apply to the network**. **Christmas freight priority** asks Azure to maximise gift deliveries across the whole network, without reserving priority for F1 or F2. The model can compare their loads and their waiting. To follow the deliveries actually made, look at **Network → Overview → Gifts delivered**. Safety and the local fallback do not change.
 
+![The Christmas freight priority metaprompt](docs/images/en/c-metaprompt.jpg)
+
 **Line catch-up → Apply to the network** uses the same statistics as the Network tab. At each send, the instruction names the line or lines with the highest mean delay, the trains concerned and the network's mean. Without two measured lines, or without a difference to the second, none is favoured. The history keeps the target sent at that moment, even if it has changed since.
 
 **Decisions → Network control → Step by step** suspends the model railway at the next real arbitration. It compares two instructions on the same state, then applies A or B to resume until the next choice. The map shows where the conflict is (beacon, circled trains, "DECISION PENDING") and **Show on the map** brings the view there. Decision 1.1 answers for each instruction, then arbitrates between A and B and predicts their impact on delays: its recommendation is put forward, with no local projection. Without Azure, the local choice lets you continue without inventing a vote. **Auto** restores the usual regulation.
+
+![Step-by-step arbitration between two instructions](docs/images/en/05-step.jpg)
 
 The miniature cars follow the roads in both directions. They let the trains through at the four level crossings: the cars already engaged clear the track, the following ones queue until the barriers are fully reopened, even in case of failure. They follow the game clock, including pause and the chosen speed.
 
@@ -54,6 +64,8 @@ In **History**, each Azure decision keeps the instruction sent and the percentag
 2. Choose **Simultaneous entry → Analyse and simulate → Play the simulation**. Decision interprets the sentence; the desk refuses the double reservation. Hover, touch or select a train with the keyboard to see its destination, its delay and the risk incurred. The slider lets you review the instant of the possible contact.
 3. Try **Contradictory order**, then **Priority A** and **Priority B**, or type an instruction such as "Let F2 go before F1". **Compare the trials** keeps the latest verdicts as long as the desk stays open. Nothing moves on the main network before **Confirm on the network**. The **Decisions** log attributes this authorisation to the human; **Technical → Human order** shows the Azure exchange.
 4. For the emergency variant, **before confirming**, choose **Worsen the incident: lose the track contact**. No priority can then be verified. **Stop everything** immobilises the nine trains; **Zone checked · re-arm the desk** returns to arbitration without giving a green light.
+
+![The human desk rejects a simultaneous entry and shows its simulated outcome](docs/images/en/c-desk.jpg)
 
 The replay of a priority follows the local engine for 30 simulated seconds. For the simultaneous entry, two separately computed trajectories are superimposed: the desk reports a contact only if it observes an overlap of cars. A loss of track contact is not, by itself, proof of a collision. No projection gives incompatible reservations on the live model railway.
 
@@ -67,6 +79,8 @@ The replay of a priority follows the local engine for 30 simulated seconds. For 
 | Network pressure (every 15 s) | `score`: low / medium / high | total waiting ÷ 130, bounded to 0–2 |
 
 The model **proposes**, the application **disposes**: an out-of-list, stale or infeasible answer is set aside in favour of the local controller, and a fairness rule lets a train that has been waiting for more than 45 s go first. Independently of both controllers, a deterministic **safety validator** re-reads the physical state (collisions, track reservations, switches, barriers, braking distance, speed) and triggers a 5 s emergency stop at the slightest violation; the tests require zero violations in normal operation. The origin of each decision (Azure, local controller, timed out) stays visible in the chip, the Decisions tab and the Technical tab.
+
+![The Technical tab shows how the application reads a model response](docs/images/en/c-exchange.jpg)
 
 ## Quick start
 

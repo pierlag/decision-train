@@ -6,6 +6,8 @@ Une maquette ferroviaire de Noël qui tourne dans le navigateur : neuf petits tr
 
 > Le navigateur fait tourner la maquette ; Azure ne reçoit que l’état utile à chaque question. La connexion et les cinq consignes du poste ont été exercées sur un déploiement réel de Decision 1.1, en français et en anglais. Sans Azure, la démo indique explicitement quand elle utilise ses règles locales. Voir les [limites du modèle et du rejeu](docs/LIMITS.fr.md).
 
+![La maquette ferroviaire enneigée et sa flotte de trains](docs/images/fr/01-diorama.jpg)
+
 ## Langues
 
 L'interface est disponible en **français** et en **anglais**. Un sélecteur **FR / EN** se trouve dans la barre du haut et sur l'écran du cadeau ; le français est la langue par défaut.
@@ -34,15 +36,23 @@ Sur un déploiement réel de Decision 1.1, le même conflit F1 / F2 avec des con
 - L'onglet **Technique** montre chaque échange avec Azure : état envoyé, réponse du modèle, lecture par l'application. Un bouton « Tester la connexion Azure » envoie une question d'essai.
 - **Technique → Compteurs → Effacer les messages d’erreur** masque les alertes de connexion déjà affichées dans cet onglet du navigateur. L’état réel de la connexion, les compteurs d’échecs et le détail des échanges restent consultables ; un nouvel échec s’affiche, même si son texte est identique.
 
+![Tableau de bord du réseau et historique des retards](docs/images/fr/02-dashboard.jpg)
+
+![Incidents en cours et journal des événements](docs/images/fr/04-incident.jpg)
+
 La flotte compte 9 trains : 3 omnibus (O1-O3), 2 express (E1-E2), 2 fret « Hotte » (F1-F2) et 2 trains de renfort (R1-R2). Le nom de chaque train commence aussi par le code de sa ligne : O-Flocon, E-Comète, F-Hotte-1, R-Lutin, etc.
 
 ## Démontrer l’effet d’un métaprompt
 
 Dans **Décisions**, choisir un exemple de métaprompt ou rédiger une consigne, puis **Appliquer au réseau**. **Priorité fret de Noël** demande à Azure de maximiser les livraisons de cadeaux sur l’ensemble du réseau, sans réserver la priorité à F1 ou F2. Le modèle peut comparer leurs chargements et leur attente. Pour suivre les livraisons effectives, regarder **Réseau → Vue d’ensemble → Cadeaux livrés**. La sécurité et le secours local ne changent pas.
 
+![Le métaprompt de priorité au fret de Noël](docs/images/fr/c-metaprompt.jpg)
+
 **Rattrapage par ligne → Appliquer au réseau** utilise les mêmes statistiques que l’onglet Réseau. À chaque envoi, la consigne nomme la ou les lignes ayant le retard moyen le plus élevé, les trains concernés et la moyenne du réseau. Sans deux lignes mesurées ou sans écart à la seconde près, aucune n’est privilégiée. L’historique conserve la cible envoyée à cet instant, même si elle a changé depuis.
 
 **Décisions → Conduite du réseau → Pas à pas** suspend la maquette au prochain arbitrage réel. Compare deux consignes sur le même état, puis applique A ou B pour repartir jusqu’au choix suivant. La carte montre l’endroit du conflit (balise, trains entourés, « Décision en attente ») et **Voir sur la carte** y amène la vue. Decision 1.1 répond pour chaque consigne, puis départage A et B et prédit leur impact sur les retards : sa recommandation est mise en avant, sans projection locale. Sans Azure, le choix local permet de continuer sans inventer de vote. **Auto** rétablit la régulation habituelle.
+
+![Arbitrage pas à pas entre deux consignes](docs/images/fr/05-step.jpg)
 
 Les voitures miniatures suivent les routes dans les deux sens. Elles laissent passer les trains aux quatre passages à niveau : les voitures déjà engagées dégagent la voie, les suivantes attendent en file jusqu’à la réouverture complète des barrières, même en cas de panne. Elles suivent l’horloge du jeu, y compris la pause et la vitesse choisie.
 
@@ -54,6 +64,8 @@ Dans **Historique**, chaque décision Azure garde la consigne envoyée et le pou
 2. Choisir **Entrée simultanée → Analyser et simuler → Jouer la simulation**. Decision interprète la phrase ; le poste refuse la double réservation. Survoler, toucher ou sélectionner au clavier un train pour voir sa destination, son retard et le risque encouru. Le curseur permet de revoir l’instant du contact éventuel.
 3. Essayer **Ordre contradictoire**, puis **Priorité A** et **Priorité B**, ou saisir une consigne comme « Fais passer F2 avant F1 ». **Comparer les essais** conserve les derniers verdicts tant que le poste reste ouvert. Rien ne bouge sur le réseau principal avant **Confirmer sur le réseau**. Le journal **Décisions** attribue cette autorisation à l’humain ; **Technique → Ordre humain** montre l’échange Azure.
 4. Pour la variante d’urgence, **avant de confirmer**, choisir **Aggraver l’incident : perdre le contact de voie**. Aucune priorité n’est alors vérifiable. **Tout arrêter** immobilise les neuf trains ; **Zone vérifiée · réarmer le poste** revient à l’arbitrage sans donner de feu vert.
+
+![Le poste humain refuse une entrée simultanée et présente son résultat simulé](docs/images/fr/c-desk.jpg)
 
 Le rejeu d’une priorité suit le moteur local pendant 30 secondes simulées. Pour l’entrée simultanée, on superpose deux trajectoires calculées séparément : le poste signale un contact seulement s’il observe un chevauchement de voitures. Une perte de contact de voie n’est pas, à elle seule, une preuve de collision. Aucune projection ne donne des réservations incompatibles sur la maquette en direct.
 
@@ -67,6 +79,8 @@ Le rejeu d’une priorité suit le moteur local pendant 30 secondes simulées. P
 | Pression du réseau (toutes les 15 s) | `score` : faible / moyenne / forte | attente totale ÷ 130, bornée à 0-2 |
 
 Le modèle **propose**, l'application **dispose** : une réponse hors liste, périmée ou irréalisable est écartée au profit du contrôleur local, et une règle d'équité fait passer en premier un train qui attend depuis plus de 45 s. Indépendamment des deux contrôleurs, un **validateur de sécurité** déterministe relit l'état physique (collisions, réservations de voie, aiguillages, barrières, distance de freinage, vitesse) et déclenche un arrêt d'urgence de 5 s à la moindre violation ; les tests exigent zéro violation en fonctionnement normal. L'origine de chaque décision (Azure, contrôleur local, délai dépassé) reste visible dans la pastille, l'onglet Décisions et l'onglet Technique.
+
+![L'onglet Technique présente la lecture d'une réponse du modèle par l'application](docs/images/fr/c-exchange.jpg)
 
 ## Démarrage rapide
 
