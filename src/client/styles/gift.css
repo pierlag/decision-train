@@ -1,0 +1,91 @@
+.gift-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  padding: clamp(16px, 5vmin, 52px);
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 56%, color-mix(in srgb, var(--pine) 28%, var(--night-700)) 0, var(--night-700) 36%, var(--night-950) 82%);
+}
+
+.gift-welcome::before {
+  content: '';
+  position: absolute;
+  inset: clamp(10px, 3vmin, 32px);
+  border: 1px solid color-mix(in srgb, var(--brass) 30%, var(--night-800));
+  outline: 1px solid var(--line-soft);
+  outline-offset: -5px;
+  pointer-events: none;
+}
+
+.gift-scene {
+  position: relative;
+  margin: auto;
+  padding: 18px 0;
+  text-align: center;
+}
+
+.gift-scene h1 {
+  color: var(--cream);
+  font: 700 clamp(38px, 7vmin, 76px)/1.12 var(--font-brand);
+}
+.gift-lang {
+  position: absolute;
+  inset-block-start: clamp(18px, 4.5vmin, 44px);
+  inset-inline-end: clamp(18px, 4.5vmin, 44px);
+  z-index: 1;
+}
+.gift-open {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gift-open:focus-visible { outline: none; }
+.gift-art { display: block; width: min(460px, 84vw, 72vh); height: auto; }
+.gift-ticket {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 16px;
+  padding: 0 14px 0 19px;
+  border: 1px solid var(--brass-hot);
+  border-radius: var(--r-ctl);
+  background: var(--brass);
+  color: var(--brass-ink);
+  font: 700 16px/44px var(--font-ui);
+  box-shadow: 0 4px 0 var(--walnut-hi);
+}
+.gift-ticket span { border-inline-start: 1px dashed var(--walnut-hi); padding-inline-start: 12px; }
+.gift-open:hover .gift-ticket { background: var(--brass-hot); }
+.gift-open:focus-visible .gift-ticket { outline: 3px solid var(--ice); outline-offset: 5px; }
+
+.gift-parcel, .gift-lid { transform-box: fill-box; transform-origin: 50% 95%; }
+.gift-parcel { animation: gift-rustle 900ms ease-in-out 220ms; }
+.gift-engine { opacity: 0; }
+.gift-welcome.is-opening { animation: gift-reveal 800ms ease-in both; }
+.is-opening .gift-parcel { animation: none; }
+.is-opening .gift-lid { animation: gift-unlid 650ms var(--ease-out) both; }
+.is-opening .gift-engine { animation: gift-depart 570ms var(--ease-out) 80ms both; }
+.is-opening .gift-ticket { opacity: 0; transition: opacity 140ms; }
+@keyframes gift-rustle {
+  0%, 75%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-2.2deg); }
+  54% { transform: rotate(1.4deg); }
+}
+@keyframes gift-unlid {
+  0% { transform: translate(0, 0) rotate(0); }
+  75%, 100% { transform: translate(30px, -93px) rotate(13deg); }
+  100% { opacity: 0; }
+}
+@keyframes gift-depart {
+  from { opacity: 0; transform: translateY(16px); }
+  25% { opacity: 1; }
+  to { opacity: 1; transform: translateY(-44px); }
+}
+@keyframes gift-reveal { 0%, 52% { opacity: 1; } 100% { opacity: 0; } }

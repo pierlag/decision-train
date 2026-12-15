@@ -1,0 +1,31 @@
+.human-desk { width:min(820px,96vw); max-height:92dvh; padding:0; border:1px solid var(--brass); border-radius:var(--r-pop); color:var(--cream); background:var(--night-900); box-shadow:var(--shadow-pop); overscroll-behavior:contain; }
+.human-desk::backdrop { background:#041017ce; }
+.desk-head,.desk-play header,.desk-actions,.desk-presets,.desk-transport { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.desk-head,.desk-play header { justify-content:space-between; }
+.desk-head { position:sticky; top:0; z-index:1; padding:12px 22px; background:var(--night-800); border-bottom:1px solid var(--line); }
+.desk-head span,.desk-play header span { font:12px var(--font-data); color:var(--brass); }
+.desk-head h2 { font:30px var(--font-display); }
+.desk-body,.desk-verdict { display:grid; gap:12px; }
+.desk-body { padding:20px 22px; }
+.desk-body h3 { font:22px var(--font-display); margin-block:7px; }
+.desk-body textarea { width:100%; min-height:64px; resize:vertical; background:var(--night-950); border:1px solid var(--line-hover); border-radius:var(--r-ctl); padding:12px; font:16px var(--font-ui); color:var(--cream); }
+.desk-body>.btn,.desk-body>.chip,.desk-verdict>.chip { justify-self:start; }
+.desk-trains { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:10px 0; }
+.desk-trains>div { display:grid; gap:3px; }
+.desk-trains b { color:var(--brass); }
+.desk-trains>div+div b { color:var(--ice); }
+.desk-trains small,.desk-tooltip span { color:var(--cream-dim); }
+.desk-halt,.desk-stop { border:1px solid var(--red-soft); color:var(--red-soft); }
+.desk-halt { padding:12px; border-radius:var(--r-ctl); }
+.desk-verdict { border-top:1px solid var(--line); padding-top:14px; }
+.desk-play { overflow:hidden; background:var(--night-950); border:1px solid var(--line-hover); border-radius:8px; }
+.desk-play header,.desk-transport,.desk-tooltip { padding:8px 12px; }
+.desk-play svg { width:100%; height:clamp(170px,26vh,270px); display:block; background:#0a1a22; }
+.desk-play svg [role=button] { cursor:pointer; pointer-events:bounding-box; }
+.desk-play svg [role=button]:focus-visible { outline:2px solid var(--cream); outline-offset:3px; }
+.desk-transport input { flex:1; min-width:90px; accent-color:var(--brass); }
+.desk-tooltip { border-top:1px solid var(--line); min-height:60px; }
+.desk-impact { padding:8px 12px; color:var(--red-soft); font-weight:bold; }
+.desk-body details { border-top:1px solid var(--line); padding-top:10px; }
+.desk-body details li { margin-block:7px; }
+@media(max-width:550px){.desk-head,.desk-body{padding:12px}.desk-trains{grid-template-columns:1fr}.desk-presets{gap:4px}.desk-head h2{font-size:25px}}

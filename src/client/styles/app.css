@@ -1,0 +1,518 @@
+/* Coque : barre haute, scène (carte + tableaux), onglets, fenêtre « Qui décide ». */
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* ---------- Barre haute ---------- */
+
+.topbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 62px;
+  padding: 8px 16px;
+  background: var(--night-900);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Seule décoration : la guirlande accrochée au fil de la barre. Elle s’allume avec la carte. */
+.topbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto 0;
+  height: 9px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 11px 4px, #ff6a5c 0 2.6px, transparent 3.3px) 0 0 / 88px 9px repeat-x,
+    radial-gradient(circle at 33px 4px, #ffd86b 0 2.6px, transparent 3.3px) 0 0 / 88px 9px repeat-x,
+    radial-gradient(circle at 55px 4px, #8cc8ff 0 2.6px, transparent 3.3px) 0 0 / 88px 9px repeat-x,
+    radial-gradient(circle at 77px 4px, #7fe8aa 0 2.6px, transparent 3.3px) 0 0 / 88px 9px repeat-x;
+  animation: garland-on 1800ms var(--ease-out) 400ms both;
+}
+
+@keyframes garland-on {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-star {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--brass);
+}
+
+.brand-name {
+  font: 700 25px/1 var(--font-brand);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  align-self: flex-end;
+  padding-bottom: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.clockbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 12px;
+  background: var(--night-950);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+}
+
+.clock {
+  min-width: 7.6ch;
+  font: 400 26px/1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controls .btn-primary {
+  min-width: 124px;
+}
+
+/* ---------- Qui décide : pastille + fenêtre ---------- */
+
+.provider {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 6px 12px;
+  background: var(--night-800);
+  color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.badge:hover,
+.badge[aria-expanded='true'] {
+  background: var(--night-700);
+  border-color: var(--line-hover);
+}
+
+.badge-azure {
+  border-color: #2d6a9f;
+}
+
+.badge-fallback {
+  border-color: #8a6a1e;
+}
+
+.badge-idle {
+  border-style: dashed;
+}
+
+.badge-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.badge-azure .badge-dot {
+  background: var(--ice);
+}
+
+.badge-fallback .badge-dot {
+  background: var(--brass);
+}
+
+.badge-dot.is-live {
+  animation: dot-live 1s ease-in-out infinite;
+}
+
+@keyframes dot-live {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.55;
+  }
+}
+
+.badge-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.badge-label {
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.badge-detail {
+  max-width: 36ch;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.badge-chev {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.badge[aria-expanded='true'] .badge-chev {
+  transform: rotate(180deg);
+}
+
+.pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 30;
+  width: min(460px, 92vw);
+  max-height: calc(100dvh - 110px);
+  padding: 16px;
+  overflow-y: auto;
+  background: var(--night-800);
+  border: 1px solid var(--line-hover);
+  border-radius: var(--r-pop);
+  box-shadow: var(--shadow-pop);
+  animation: pop-in var(--dur) var(--ease-out);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.pop-title {
+  font: 400 19px/1.2 var(--font-display);
+}
+
+.pop-text {
+  max-width: 68ch;
+  margin-top: 6px;
+  color: var(--cream-dim);
+}
+
+.pop .seg {
+  margin-top: 12px;
+}
+
+.pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 14px;
+}
+
+/* ---------- Scène ---------- */
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-w);
+  min-height: 0;
+}
+
+.map-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--outside);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--night-900);
+  border-left: 1px solid var(--line);
+}
+
+/* ---------- Onglets ---------- */
+
+.tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.tablist {
+  display: flex;
+  flex: none;
+  gap: 0;
+  padding: 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.tablist::-webkit-scrollbar {
+  display: none;
+}
+
+/* Quand des onglets dépassent, un fondu de bord le signale. */
+.tablist.fade-l {
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+.tablist.fade-r {
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+
+.tablist.fade-l.fade-r {
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 9px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.tab:hover {
+  color: var(--cream);
+  background: var(--night-800);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--cream);
+  box-shadow: inset 0 -3px 0 var(--brass);
+}
+
+.tab-count {
+  position: absolute;
+  top: 5px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  color: var(--brass-ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  background: var(--brass);
+  border-radius: var(--r-pill);
+}
+
+.tabpanel {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 16px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tabpanel:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Écrans plus étroits ---------- */
+
+@media (max-width: 1360px) {
+  .brand-sub {
+    display: none;
+  }
+
+  /* Six onglets tiennent dans le panneau de 435 px sans fondu de bord. */
+  .tab {
+    padding: 0 7px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1023px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(280px, 46dvh, 520px) minmax(0, 1fr);
+  }
+
+  .side {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Quatre blocs sur trois rangées : marque + heure, source de décision + langue, commandes. La grille borne la page : aucune ligne ne peut l’élargir. */
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+
+  .brand {
+    grid-area: 1 / 1;
+  }
+
+  /* Le titre anglais est plus long : il passe sur deux lignes plutôt que de déborder sur l’heure. */
+  .brand-name {
+    font-size: 23px;
+    line-height: 1.04;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .topbar-end {
+    display: contents;
+  }
+
+  .clockbox {
+    grid-area: 1 / 2;
+    min-height: 40px;
+    padding: 2px 10px;
+  }
+
+  .clock {
+    font-size: 22px;
+  }
+
+  .provider {
+    position: static;
+    grid-area: 2 / 1;
+  }
+
+  .lang-switch {
+    grid-area: 2 / 2;
+    align-self: stretch;
+  }
+
+  .lang-switch .seg-btn {
+    flex: 1 1 0;
+  }
+
+  .badge {
+    width: 100%;
+  }
+
+  .badge-text {
+    flex: 1;
+  }
+
+  /* L’étiquette de la source (« Contrôleur local de secours ») ne doit jamais être tronquée : elle passe à la ligne. */
+  .badge-label,
+  .badge-detail {
+    overflow: visible;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .badge-detail {
+    max-width: none;
+  }
+
+  .controls {
+    grid-area: 3 / 1 / auto / -1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .controls .btn-primary {
+    min-width: 0;
+  }
+
+  .pop {
+    top: 100%;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    margin-top: 6px;
+  }
+
+  .stage {
+    grid-template-rows: clamp(280px, 45dvh, 480px) minmax(0, 1fr);
+  }
+
+  .tab {
+    padding: 0 7px;
+  }
+
+  .tabpanel {
+    padding: 14px 12px 24px;
+  }
+}

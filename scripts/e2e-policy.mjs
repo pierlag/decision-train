@@ -1,0 +1,113 @@
+// Deux consignes sur le même réseau en pause, via le vrai serveur et un Azure de test local.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { FakeAzure } from '../tests/fakeAzure.ts';
+import { createApp } from '../src/server/app.ts';
+import { loadConfig } from '../src/server/config.ts';
+
+const fake=await new FakeAzure().start();
+const app=createApp(loadConfig({AZURE_ENDPOINT:fake.url,DEPLOYMENT_NAME:'essai-local',AZURE_API_KEY:'cle-factice-de-test'},{port:0}));
+let browser;
+try {
+  const {port}=await app.listen();
+  browser=await chromium.launch({channel:'msedge',headless:true});
+  for (const mobile of [false,true]) {
+    const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:960},reducedMotion:'reduce',locale:'fr-FR'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.addInitScript(p=>localStorage.setItem('reseau-de-noel.provider',p),mobile?'fallback':'azure');
+    let responses=0;
+    fake.behavior=FakeAzure.ok((name,q)=>q.type==='noul' ? (++responses%2 ? 0.9 : 0.1) : undefined);
+    await page.goto(`http://127.0.0.1:${port}/`);
+    const button=name=>page.getByRole('button',{name,exact:true});
+    const positions=()=>page.locator('.road-traffic > g > g').evaluateAll(cars=>cars.map(c=>c.getAttribute('transform')));
+    await button('Ouvrir le cadeau').click();
+    await page.locator('#tab-decisions').click();
+    assert.equal(await button('Auto').getAttribute('aria-pressed'),'true');
+    await button('Priorité fret de Noël').click();
+    await button('Appliquer au réseau').click();
+    assert.match(await page.locator('#dispatch-policy [role=status]').innerText(),/En vigueur : Priorité fret de Noël/);
+    const firstPositions=await positions();
+    assert.ok(firstPositions.length>=8);
+    await button('Pas à pas').click();
+    await button('Vitesse ×8').click();
+    await page.locator('#tab-network').click();
+    const next=button('Voir la décision');
+    await next.waitFor();
+    assert.equal(await page.locator('#tab-decisions').getAttribute('aria-selected'),'true');
+    const clock=page.locator('.clock');
+    const stoppedAt=await clock.innerText(), stoppedCars=await positions();
+    assert.notDeepEqual(firstPositions,stoppedCars);
+    const calls=()=>fake.calls.filter(c=>Object.keys(c.body.questions).some(k=>k!=='pressure'));
+    const before=calls().length;
+    assert.ok(await page.locator('.diorama.decision-pending').count()===1);
+    assert.match(await page.locator('.beacon-callout').textContent(),/DÉCISION EN ATTENTE/);
+    assert.ok(await page.locator('.beacon-train').count()>=1);
+    await page.locator('#tab-network').click();
+    await next.click();
+    if (!mobile) {
+      await page.locator('.verdict:not(.pending)').waitFor();
+      const verdict=fake.calls.find(c=>c.body.questions.verdict);
+      assert.ok(verdict,'appel Decision de départage attendu');
+      assert.deepEqual(Object.keys(verdict.body.questions),['verdict','impact_A','impact_B']);
+      const [a,b]=fake.calls.slice(fake.calls.indexOf(verdict)-2,fake.calls.indexOf(verdict));
+      assert.deepEqual(a.body.state,b.body.state);
+      const id=Object.keys(a.body.questions)[0];
+      assert.deepEqual(a.body.questions[id].criteria,b.body.questions[id].criteria);
+      assert.notEqual(a.body.questions[id].instructions,b.body.questions[id].instructions);
+      assert.match(await page.locator('.policy-result').innerText(),/actions différentes/);
+      assert.match(await page.locator('.verdict').innerText(),/Recommandation Decision 1\.1[\s\S]*Consigne B/);
+      assert.equal(await page.locator('.trial.best').count(),1);
+      assert.match(await page.locator('.trial.best').innerText(),/Recommandé par Decision/);
+      assert.equal(await page.locator('.impact').count(),2);
+      const textB=page.getByRole('textbox',{name:'Texte de la consigne B'});
+      const originalB=await textB.inputValue();
+      const custom='Consigne test lutins : fais passer le convoi le plus chargé en cadeaux.';
+      const sentBefore=fake.calls.length;
+      await textB.fill(custom);
+      assert.equal(await page.locator('.policy-result').count(),0,'modifier une consigne efface l’essai affiché');
+      await button('Comparer les deux consignes').click();
+      await page.locator('.verdict:not(.pending)').waitFor();
+      const customCall=fake.calls.slice(sentBefore).find(c=>Object.values(c.body.questions).some(q=>q.instructions.includes(custom)));
+      assert.ok(customCall,'la consigne saisie doit partir vers Decision');
+      await page.locator('.call-detail > summary').click();
+      await page.getByRole('tab',{name:'Consigne B'}).click();
+      assert.equal(await page.locator('.call-detail mark').innerText(),custom);
+      assert.ok(await page.locator('.call-detail .cd-bar').count()>=2);
+      assert.match(await page.locator('.call-detail .cd-bar-pct').first().innerText(),/%|Non fourni/);
+      await page.locator('.call-detail').screenshot({path:process.env.E2E_DETAIL_SHOT ?? 'e2e-detail.png'});
+      await page.getByRole('tab',{name:'Départage'}).click();
+      assert.match(await page.locator('.call-detail').innerText(),/verdict[\s\S]*impact_A[\s\S]*impact_B/);
+      await page.locator('.call-detail > summary').click();
+      await textB.fill(originalB);
+      await button('Comparer les deux consignes').click();
+      await page.locator('.verdict:not(.pending)').waitFor();
+      await page.screenshot({path:process.env.E2E_SHOT ?? 'e2e-verdict.png'});
+      await page.locator('#tab-trains').click();
+      await next.click();
+    } else {
+      assert.match(await page.locator('.step-review').innerText(),/pas de vote du modèle/);
+      assert.equal(calls().length,before);
+    }
+    await page.waitForTimeout(600);
+    assert.equal(await clock.innerText(),stoppedAt);
+    assert.deepEqual(await positions(),stoppedCars);
+    assert.equal(await page.locator('#hist .past').count(),0);
+    await button(mobile?'Appliquer le choix local et continuer':'Appliquer B et continuer').click();
+    await next.waitFor();
+    assert.notEqual(await clock.innerText(),stoppedAt);
+    assert.equal(await page.locator('#hist .past').count(),1);
+    assert.match(await page.locator('#hist').innerText(),mobile?/choix local confirmé/:/essai B confirmé/);
+    assert.equal(await page.locator('#hist .history-vote').count(),mobile?0:1);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await button('Auto').click();
+    await page.waitForFunction(()=>document.querySelectorAll('#hist .past').length>=2);
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log(`OK · ${mobile?'mobile et secours':'bureau et deux réponses du modèle de test'} : voitures animées, arrêt au ticket réel, application unique, arrêt suivant, retour en Auto.`);
+  }
+} finally {
+  await browser?.close();
+  await app.close();
+  await fake.stop();
+}
